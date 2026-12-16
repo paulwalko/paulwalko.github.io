@@ -4,9 +4,9 @@
 
 set -e
 
-# Re-exec with nix-shell if pandoc is not available
+# Install pandoc if it is not available
 if ! command -v pandoc &> /dev/null; then
-    exec nix-shell -p pandoc --run "$0"
+    sudo apt-get install -y pandoc
 fi
 
 # Create blog directory if it doesn't exist

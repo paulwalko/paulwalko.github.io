@@ -12,13 +12,14 @@ SRC=Paul_Walko-Resume.tex
 PREAMBLE=resume-docx-preamble.tex
 BASE=Paul_Walko-Resume
 
-# Re-exec inside nix-shell with only the tools that are actually missing;
-# a full TeX Live closure is a big download to pull in for no reason.
+# Install only the tools that are actually missing; a full TeX Live is a big
+# download to pull in for no reason. titlesec/enumitem/fullpage come from
+# texlive-latex-extra, marvosym from texlive-fonts-recommended.
 missing=()
-command -v pdflatex &> /dev/null || missing+=(texliveMedium)
+command -v pdflatex &> /dev/null || missing+=(texlive-latex-extra texlive-fonts-recommended)
 command -v pandoc   &> /dev/null || missing+=(pandoc)
 if [[ ${#missing[@]} -gt 0 ]]; then
-    exec nix-shell -p "${missing[@]}" --run "$0 $*"
+    sudo apt-get install -y --no-install-recommends "${missing[@]}"
 fi
 
 echo "==> PDF"
