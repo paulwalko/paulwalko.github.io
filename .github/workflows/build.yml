@@ -8,6 +8,12 @@ on:
 permissions:
   contents: write
 
+# A newer push makes an in-flight run's own push fail as non-fast-forward;
+# cancel the older run, since the newer one regenerates from the latest tree.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
