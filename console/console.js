@@ -16,7 +16,7 @@
   ];
   var FINDINGS = [
     { sev: "High", text: "Caver has only one light source", fix: "Fixed: now carries three" },
-    { sev: "High", text: "Survey notes stored in a single muddy notebook", fix: "Fixed: backed up to Mergin Maps" },
+    { sev: "High", text: "Survey notes stored in a single muddy notebook", fix: "Fixed: backed up to QFieldCloud" },
     { sev: "Medium", text: "Cave entrance is open to the public internet", fix: "Closed with a reason: it's a cave" },
     { sev: "Medium", text: "Conference room is at 5,000 ppm CO2", fix: "Fixed: opened a window" }
   ];
@@ -61,15 +61,15 @@
       links: [["Part 1", "/blog/2026-01-25_fosdem-part1.html"], ["Part 2", "/blog/2026-02-07_fosdem-part2.html"], ["Talk", "https://talks.osgeo.org/foss4g-na-2026/talk/JLTR3Q/"]],
       table: { title: "Some day 1 readings", head: ["Room", "CO2 (ppm, approx.)"], rows: [["CRA devroom", "5,000"], ["Virtualization devroom", "2,000"], ["GNU Radio stand", "2,000"], ["Grafana stand", "1,800"], ["Networking devroom", "1,500"]] }
     },
-    mergin: {
-      name: "Mergin Maps", desc: "Map data for caving expeditions",
-      about: "A self-hosted Mergin Maps server, used on remote caving expeditions to manage map data.",
-      facts: [["Used with", "QGIS"], ["Hosted by", "Me"]], links: [["maps.caving.dev", "https://maps.caving.dev"]]
+    qfield: {
+      name: "QFieldCloud", desc: "Map data for caving expeditions",
+      about: "A self-hosted QFieldCloud server, used on remote caving expeditions to manage map data.",
+      facts: [["Used with", "QGIS"], ["Hosted by", "Me"]], links: [["qfield.caving.dev", "https://qfield.caving.dev"]]
     },
     kubernetes: {
       name: "Kubernetes", region: "us-denver-1", desc: "IPv6-only home cluster",
       about: "A multi-node, IPv6-only Kubernetes cluster that runs on Tailscale.",
-      facts: [["Network", "IPv6 only, on Tailscale"], ["Runs", "Browsertrix, Forgejo, Immich, Nextcloud, RustFS"]],
+      facts: [["Network", "IPv6 only, on Tailscale"], ["Runs", "Forgejo, Immich, Nextcloud, QFieldCloud, RustFS"]],
       links: [["Blog post", "/blog/2026-04-29_kubernetes_btrix.html"]]
     },
     dolabra: {

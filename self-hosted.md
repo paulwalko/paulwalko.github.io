@@ -1,8 +1,8 @@
-# maps.caving.dev
-This is a self-hosted instance of Mergin Maps, which will hopefully get a lot of use on Caving expeditions next summer. GIS data management is notoriously difficult to manage, especially with lots of cavers who don't have funds for a professional option. 
+# qfield.caving.dev
+This is a self-hosted instance of QFieldCloud, for managing map data on caving expeditions. GIS data management is notoriously difficult, especially with lots of cavers who don't have funds for a professional option.
 
-# github.com/webrecorder/browsertrix-crawler
-Browsertrix is a self-hosted web archival tool that, unlike tools like archive.is that archive a single page, collects a webpage and all pages linked to from the page. Due to its complexity the only official method of running it is on kubernetes.
+# Speleoarchive
+Self-hosted web archiving for caving websites, built on brozzler and warcprox. It replaced Browsertrix, which didn't save pages exactly as they were served.
 
 # social.bigcavemaps.com
 Self-hosted Mastodon instance
