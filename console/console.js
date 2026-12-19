@@ -20,6 +20,33 @@
     { sev: "Medium", text: "Cave entrance is open to the public internet", fix: "Closed with a reason: it's a cave" },
     { sev: "Medium", text: "Conference room is at 5,000 ppm CO2", fix: "Fixed: opened a window" }
   ];
+  // Projects with no region are global.
+  var REGIONS = {
+    "us-denver-1": { name: "Denver", about: "Home. The mountains are close and so is the server.", latency: "Low" },
+    "us-blacksburg-1": { name: "Blacksburg", about: "Virginia Tech, the Outdoor Club, and the VPI Cave Club.", latency: "Depends on the hike" },
+    "eu-brussels-1": { name: "Brussels", about: "FOSDEM, once a year. Bring your own fresh air.", latency: "High until someone opens a window" },
+    "at-loser-1": { name: "Loser Plateau", about: "A caving expedition in Austria. Yes, that's its real name.", latency: "Until someone climbs back out" }
+  };
+  var POLICY = {
+    Version: "2012-10-17",
+    Statement: [
+      { Sid: "AllowCaving", Effect: "Allow", Action: "caving:*", Resource: "*", Condition: { NumericGreaterThanEquals: { "caving:LightSources": "3" } } },
+      { Sid: "AllowWork", Effect: "Allow", Action: ["deploy:Production", "meetings:Attend"], Resource: "*" },
+      { Sid: "AllowHobbies", Effect: "Allow", Action: ["linux:*", "radio:Transmit"], Resource: "*" },
+      { Sid: "DenyLongMeetings", Effect: "Deny", Action: "meetings:Attend", Resource: "*", Condition: { NumericGreaterThan: { "meetings:Minutes": "30" } } },
+      { Sid: "DenyFridayDeploys", Effect: "Deny", Action: "deploy:Production", Resource: "*", Condition: { StringEquals: { "deploy:DayOfWeek": "Friday" } } }
+    ]
+  };
+  var REQUESTS = [
+    ["Go caving with three lights", "caving:Explore", { "caving:LightSources": 3 }],
+    ["Go caving with a phone flashlight", "caving:Explore", { "caving:LightSources": 1 }],
+    ["Attend a 15-minute meeting", "meetings:Attend", { "meetings:Minutes": 15 }],
+    ["Attend a 60-minute meeting", "meetings:Attend", { "meetings:Minutes": 60 }],
+    ["Deploy to production on Tuesday", "deploy:Production", { "deploy:DayOfWeek": "Tuesday" }],
+    ["Deploy to production on Friday at 4:59 PM", "deploy:Production", { "deploy:DayOfWeek": "Friday" }],
+    ["Talk about Linux for an hour", "linux:Discuss", {}],
+    ["Drink decaf", "coffee:DrinkDecaf", {}]
+  ];
   var SERVICES = {
     cavepedia: {
       name: "Cavepedia", desc: "Search and chat with old caving documents",
@@ -28,7 +55,7 @@
       links: [["Source code", "https://github.com/cavepedia/cavepediav2"], ["Blog post", "/blog/2025-12-10-cave-chat.html"]]
     },
     airquality: {
-      name: "Air Quality", desc: "CO2 sensor network at FOSDEM 2026",
+      name: "Air Quality", region: "eu-brussels-1", desc: "CO2 sensor network at FOSDEM 2026",
       about: "A network of CO2, temperature and humidity sensors across 20+ rooms at FOSDEM 2026. Results were shared with FOSDEM staff to help plan ventilation.",
       facts: [["Network", "Meshtastic mesh and MQTT"], ["Storage", "Postgres"], ["Dashboards", "Grafana"]],
       links: [["Part 1", "/blog/2026-01-25_fosdem-part1.html"], ["Part 2", "/blog/2026-02-07_fosdem-part2.html"], ["Talk", "https://talks.osgeo.org/foss4g-na-2026/talk/JLTR3Q/"]],
@@ -40,19 +67,20 @@
       facts: [["Used with", "QGIS"], ["Hosted by", "Me"]], links: [["maps.caving.dev", "https://maps.caving.dev"]]
     },
     kubernetes: {
-      name: "Kubernetes", desc: "IPv6-only home cluster",
+      name: "Kubernetes", region: "us-denver-1", desc: "IPv6-only home cluster",
       about: "A multi-node, IPv6-only Kubernetes cluster that runs on Tailscale.",
       facts: [["Network", "IPv6 only, on Tailscale"], ["Runs", "Browsertrix, Forgejo, Immich, Nextcloud, RustFS"]],
       links: [["Blog post", "/blog/2026-04-29_kubernetes_btrix.html"]]
     },
     dolabra: {
-      name: "Dolabra", desc: "Backend for the Outdoor Club at Virginia Tech",
+      name: "Dolabra", region: "us-blacksburg-1", desc: "Backend for the Outdoor Club at Virginia Tech",
       about: "The API and website behind the Outdoor Club at Virginia Tech.",
       facts: [["Backend", "Go and SQLite"], ["Sign-in", "OpenID Connect"], ["Payments", "Stripe"], ["Deployment", "Docker on AWS"]],
       links: [["Source code", "https://github.com/ocvt/dolabra"], ["ocvt.club", "https://ocvt.club/"]]
     },
     s3: { name: "S3", desc: "Resume, CV and slides", view: s3View },
     securityhub: { name: "Security Hub", desc: "10,000 findings, now 9 a month", view: hubView },
+    iam: { name: "IAM", desc: "What Paul is allowed to do", view: iamView },
     logs: { name: "CloudWatch Logs", desc: "Blog posts", view: logsView },
     cloudshell: { name: "CloudShell", desc: "A small terminal", view: homeView, shell: true }
   };
@@ -76,13 +104,55 @@
       h("tbody", {}, rows.map(function (r) { return h("tr", {}, r.map(function (c, i) { return h("td", cls(i), c); })); }))));
   }
 
+  // Storage can be blocked, so it's only ever a nice-to-have.
+  function recall(store, k) { try { return window[store].getItem(k); } catch (e) { return null; } }
+  function remember(store, k, v) { try { window[store].setItem(k, v); } catch (e) { /* fine */ } }
+  var region = recall("localStorage", "region");
+  if (!region || !has(REGIONS, region)) region = "us-denver-1";
+  function setRegion(id) { region = id; picker.value = id; remember("localStorage", "region", id); route(true); }
+
+  // Same order as AWS: an explicit deny wins, then an allow, then denied by default.
+  function simulate(action, ctx) {
+    function matches(s) {
+      var ok = [].concat(s.Action).some(function (a) { return a === action || (a.slice(-1) === "*" && action.indexOf(a.slice(0, -1)) === 0); });
+      return ok && Object.keys(s.Condition || {}).every(function (op) {
+        return Object.keys(s.Condition[op]).every(function (k) {
+          var want = s.Condition[op][k], got = ctx[k];
+          if (got === undefined) return false;
+          return op === "StringEquals" ? got === want : op === "NumericGreaterThan" ? got > Number(want) : got >= Number(want);
+        });
+      });
+    }
+    var hit = POLICY.Statement.filter(matches);
+    var deny = hit.find(function (s) { return s.Effect === "Deny"; });
+    return deny ? ["Denied", "Explicit deny from " + deny.Sid] : hit[0] ? ["Allowed", "Matched " + hit[0].Sid] : ["Denied", "No statement allows this"];
+  }
+  function iamView() {
+    var select = h("select", { id: "request" }, REQUESTS.map(function (r, i) { return h("option", { value: i }, r[0]); }));
+    var verdict = h("span", {}), why = h("span", {});
+    function update() {
+      var r = REQUESTS[select.value], res = simulate(r[1], r[2]);
+      verdict.textContent = res[0]; verdict.className = "sev " + (res[0] === "Allowed" ? "done" : "high");
+      why.textContent = " " + res[1] + " (" + r[1] + ")";
+    }
+    select.addEventListener("change", update); update();
+    return [h("h1", {}, "PaulBoundary"), h("p", { "class": "lede" }, "The permissions policy attached to Paul."),
+      box("Policy simulator", h("label", { "for": "request" }, "Can Paul..."), select, h("p", { role: "status" }, verdict, why)),
+      box("Policy document", h("pre", { tabindex: "0", "aria-label": "Policy JSON" }, JSON.stringify(POLICY, null, 2)))];
+  }
+
   function homeView() {
+    var here = Object.keys(SERVICES).filter(function (k) { return SERVICES[k].region === region; });
     return [
       h("h1", {}, "Console Home"),
       h("p", { "class": "lede" }, "Hi, I'm Paul! This is my website, if it were a cloud console."),
       h("div", { "class": "cols" },
         box("Services", h("ul", { "class": "results" }, serviceItems(""))),
         h("div", {},
+          box("Region: " + REGIONS[region].name,
+            h("p", {}, REGIONS[region].about),
+            h("dl", {}, h("div", {}, h("dt", {}, "Region ID"), h("dd", {}, region)), h("div", {}, h("dt", {}, "Latency"), h("dd", {}, REGIONS[region].latency)),
+              h("div", {}, h("dt", {}, "Resources here"), h("dd", {}, here.length ? here.map(function (k) { return h("a", { href: "#/" + k }, SERVICES[k].name); }) : "None. Did you check the other regions?")))),
           box("About this account",
             h("p", {}, "I live in Denver and work in cloud security and DevOps, mostly in AWS. Outside of work, I explore and map caves."),
             h("a", { "class": "btn primary", href: "/Paul_Walko-Resume.pdf" }, "View resume")),
@@ -92,9 +162,13 @@
     ];
   }
   function projectView(s) {
+    var away = s.region && s.region !== region;
     return [
       h("h1", {}, s.name), h("p", { "class": "lede" }, s.about),
-      box("Details", h("dl", {}, s.facts.map(function (f) { return h("div", {}, h("dt", {}, f[0]), h("dd", {}, f[1])); }))),
+      away ? h("section", { "class": "box notice" },
+        h("p", {}, "You have no resources in " + REGIONS[region].name + ". Don't panic, nothing was deleted. This one is in " + REGIONS[s.region].name + "."),
+        h("button", { type: "button", "class": "btn", onclick: function () { setRegion(s.region); } }, "Switch to " + REGIONS[s.region].name)) : null,
+      box("Details", h("dl", {}, s.facts.concat([["Region", s.region ? REGIONS[s.region].name : "Global"]]).map(function (f) { return h("div", {}, h("dt", {}, f[0]), h("dd", {}, f[1])); }))),
       s.table ? box(s.table.title, table(s.table.head, s.table.rows, 1)) : null,
       box("Links", h("ul", {}, s.links.map(function (l) { return h("li", {}, h("a", { href: l[1] }, l[0])); })))
     ];
@@ -164,9 +238,24 @@
   });
   document.addEventListener("click", function (e) { if (!panel.hidden && !e.target.closest("#services-panel, .topnav")) showPanel(false); });
 
+  // Region picker
+  var picker = $("region");
+  picker.append(...Object.keys(REGIONS).map(function (id) { return h("option", { value: id }, REGIONS[id].name); }));
+  picker.value = region;
+  picker.addEventListener("change", function () { setRegion(picker.value); });
+
+  // Banner. Dismissing it lasts until the next visit, as is tradition.
+  var banner = $("banner");
+  banner.hidden = recall("sessionStorage", "banner") === "closed";
+  $("banner-close").addEventListener("click", function () { banner.hidden = true; remember("sessionStorage", "banner", "closed"); $("main").focus({ preventScroll: true }); });
+  $("banner-feedback").addEventListener("click", function () {
+    $("banner-text").textContent = "Thank you! Your feedback has been sent to /dev/null."; $("banner-close").focus(); this.remove();
+  });
+
   // Pages
   var first = true;
-  function route() {
+  function route(stay) {
+    stay = stay === true;
     if (location.hash === "#main") return;
     var key = location.hash.replace(/^#\/?/, ""), s = has(SERVICES, key) ? SERVICES[key] : null;
     var body = !s ? homeView() : s.view ? s.view() : projectView(s);
@@ -175,9 +264,9 @@
       h("nav", { "class": "crumbs", "aria-label": "Breadcrumbs" }, named ? [h("a", { href: "#/home" }, "Console Home"), " / " + s.name] : "Console Home"),
       ...body.filter(Boolean));
     document.title = (named ? s.name + " | " : "") + "Paul's Management Console";
-    if (!first) { window.scrollTo(0, 0); $("main").focus({ preventScroll: true }); }
+    if (!first && !stay) { window.scrollTo(0, 0); $("main").focus({ preventScroll: true }); }
     first = false;
-    if (s && s.shell) showShell(true);
+    if (s && s.shell && !stay) showShell(true);
   }
   window.addEventListener("hashchange", route);
 
@@ -207,6 +296,7 @@
     root.dir.projects.dir[k] = { dir: d, service: k };
   });
   var cwd = [];
+  root.dir["policy.json"] = JSON.stringify(POLICY, null, 2);
   function resolve(path) {
     var abs = /^(~|\/home\/paul)(\/|$)/.test(path), parts = abs ? [] : cwd.slice();
     if (!abs && path[0] === "/") return null;
@@ -219,7 +309,7 @@
   function listFiles() { return FILES.map(function (f) { return f.name; }).join("\n"); }
   function missing(cmd, path) { return cmd + ": " + path + ": No such file or directory"; }
   var COMMANDS = {
-    help: function () { return "whoami             who this is\nls [folder]        list files\ncd [folder]        change folder\npwd                show the current folder\ncat <file>         read a file\nopen <name>        open a service, project or file\naws s3 ls          list files, the long way\naws sts get-caller-identity\nclear              clear the screen\nexit               close CloudShell\n\nTab completes names."; },
+    help: function () { return "whoami             who this is\nls [folder]        list files\ncd [folder]        change folder\npwd                show the current folder\ncat <file>         read a file\nopen <name>        open a service, project or file\nregion [id]        show or change region\naws s3 ls          list files, the long way\naws sts get-caller-identity\nclear              clear the screen\nexit               close CloudShell\n\nTab completes names."; },
     whoami: function () { return "Paul Walko. Cloud security and DevOps by day, caves on the weekend."; },
     ls: function (a) {
       var path = a.filter(function (x) { return x[0] !== "-"; })[0] || ".", r = resolve(path);
@@ -254,6 +344,11 @@
       if (/^s3 ls\b/.test(c)) return listFiles();
       if (c === "sts get-caller-identity") return JSON.stringify({ UserId: "NS0M", Account: "paul.walko.org", Arn: "arn:paul:iam::denver:user/visitor" }, null, 2);
       return "An error occurred (AccessDenied): you are not authorized to perform that action. Nice try, though.";
+    },
+    region: function (a) {
+      if (!a[0]) return Object.keys(REGIONS).map(function (id) { return (id === region ? "* " : "  ") + id; }).join("\n");
+      if (!has(REGIONS, a[0])) return "region: " + a[0] + ": Not a region";
+      setRegion(a[0]); return "Now in " + REGIONS[a[0]].name + ".";
     },
     sudo: function () { return "visitor is not in the sudoers file. DevOps has to approve that first."; },
     sl: function () { train(); },

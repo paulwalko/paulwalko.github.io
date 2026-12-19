@@ -14,10 +14,18 @@
     <button type="button" id="services-btn" aria-expanded="false" aria-controls="services-panel"><span class="grid" aria-hidden="true"></span><span class="label">Services</span></button>
     <input type="search" id="search" placeholder="Search services and files" aria-label="Search services and files" autocomplete="off">
     <button type="button" id="shell-btn" aria-expanded="false" aria-controls="shell"><span aria-hidden="true">&gt;_</span><span class="label">CloudShell</span></button>
-    <span class="region">Denver</span>
+    <select id="region" aria-label="Region"></select>
     <a class="plain" href="/">Simple site</a>
   </header>
   <div id="services-panel" hidden></div>
+  <section id="banner" aria-label="Announcement" hidden>
+    <p id="banner-text" role="status"><strong>Introducing the new and improved console experience.</strong> We moved everything you use every day, so you can enjoy finding it again.</p>
+    <div class="banner-actions">
+      <button type="button" id="banner-feedback">Tell us what you think</button>
+      <a href="/">Switch to the old interface</a>
+      <button type="button" id="banner-close" aria-label="Dismiss announcement">&times;</button>
+    </div>
+  </section>
   <main id="main" tabindex="-1"><noscript><p>This page needs JavaScript. Everything here is also on the <a href="/">simple site</a>.</p></noscript></main>
   <section id="shell" aria-label="CloudShell" hidden>
     <div class="shell-bar"><span>CloudShell</span><button type="button" id="shell-close">Close</button></div>
