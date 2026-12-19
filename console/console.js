@@ -291,7 +291,7 @@
   });
   Object.keys(SERVICES).filter(function (k) { return SERVICES[k].facts; }).forEach(function (k) {
     var s = SERVICES[k], d = { "about.txt": s.about + "\n\n" + s.facts.map(function (f) { return f[0] + ": " + f[1]; }).join("\n") };
-    d["links.txt"] = s.links.map(function (l) { return l[0] + ": " + new URL(l[1], location.origin).href; }).join("\n");
+    d["links.txt"] = s.links.map(function (l) { return l[0] + ": " + new URL(l[1], "https://paul.walko.org").href; }).join("\n");
     if (s.table) d["readings.txt"] = s.table.head.join(", ") + "\n" + s.table.rows.map(function (r) { return r[0] + ": " + r[1]; }).join("\n");
     root.dir.projects.dir[k] = { dir: d, service: k };
   });
