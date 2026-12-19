@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Convert markdown files in blog-md/ to HTML files in blog/
-# Also updates the Blog section in index.html
+# Also updates the Blog section in classic.html and the post list the console (index.html) reads
 
 set -e
 
@@ -31,7 +31,7 @@ footer='
 </body>
 </html>'
 
-# Array to store blog entries for index.html
+# Array to store blog entries
 declare -a blog_entries
 
 # Convert each markdown file
@@ -55,13 +55,13 @@ for md_file in blog-md/*.md; do
     echo "$body" >> "$html_file"
     echo "$footer" >> "$html_file"
 
-    # Store entry for index.html (date|html_file|title for sorting)
+    # Store entry for classic.html (date|html_file|title for sorting)
     blog_entries+=("$date_formatted|$html_file|$title")
 
     echo "Converted: $md_file -> $html_file"
 done
 
-# Generate blog section for index.html (sorted by date, newest first)
+# Generate blog section for classic.html (sorted by date, newest first)
 blog_section='    <h3 class="heading">Blog</h3>
     <ul>'
 
@@ -75,12 +75,20 @@ done < <(printf '%s\n' "${blog_entries[@]}" | sort -r)
 blog_section+='
     </ul>'
 
-# Update index.html - replace Blog section (before Self-Hosted Services)
-if grep -q '<h3 class="heading">Blog</h3>' index.html; then
-    perl -i -0pe "s|    <h3 class=\"heading\">Blog</h3>\n    <ul>.*?</ul>|$blog_section|s" index.html
-    echo "Updated Blog section in index.html"
+# Post list for the console, newest first
+printf '%s\n' "${blog_entries[@]}" | sort -r | python3 -c '
+import json, sys
+rows = [l.rstrip("\n").split("|", 2) for l in sys.stdin if l.strip()]
+print("window.POSTS = " + json.dumps([[d, "/" + f, t] for d, f, t in rows], indent=2, ensure_ascii=False) + ";")
+' > console/posts.js
+echo "Wrote console/posts.js"
+
+# Update classic.html - replace Blog section (before Self-Hosted Services)
+if grep -q '<h3 class="heading">Blog</h3>' classic.html; then
+    perl -i -0pe "s|    <h3 class=\"heading\">Blog</h3>\n    <ul>.*?</ul>|$blog_section|s" classic.html
+    echo "Updated Blog section in classic.html"
 else
-    echo "Warning: Blog section not found in index.html"
+    echo "Warning: Blog section not found in classic.html"
 fi
 
 # Generate self-hosted section from self-hosted.md
@@ -128,12 +136,12 @@ if [[ -f self-hosted.md ]]; then
     selfhosted_section+='
     </ul>'
 
-    # Update index.html - replace Self-Hosted Services section
-    if grep -q '<h3 class="heading">Self-Hosted Services</h3>' index.html; then
-        perl -i -0pe "s|    <h3 class=\"heading\">Self-Hosted Services</h3>\n    <ul>.*?</ul>|$selfhosted_section|s" index.html
-        echo "Updated Self-Hosted Services section in index.html"
+    # Update classic.html - replace Self-Hosted Services section
+    if grep -q '<h3 class="heading">Self-Hosted Services</h3>' classic.html; then
+        perl -i -0pe "s|    <h3 class=\"heading\">Self-Hosted Services</h3>\n    <ul>.*?</ul>|$selfhosted_section|s" classic.html
+        echo "Updated Self-Hosted Services section in classic.html"
     else
-        echo "Warning: Self-Hosted Services section not found in index.html"
+        echo "Warning: Self-Hosted Services section not found in classic.html"
     fi
 fi
 

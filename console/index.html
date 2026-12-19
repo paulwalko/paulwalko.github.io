@@ -2,37 +2,10 @@
 <html lang="en-US">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Paul's Management Console</title>
-  <meta name="description" content="Paul Walko's projects, resume and talks, laid out like a cloud console.">
-  <link rel="stylesheet" href="console.css">
+  <title>Paul Walko | Management Console</title>
+  <link rel="canonical" href="https://paul.walko.org/">
+  <script>location.replace("/" + location.hash);</script>
+  <meta http-equiv="refresh" content="1; url=/">
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="topnav">
-    <a class="brand" href="#/home">Paul's Console</a>
-    <button type="button" id="services-btn" aria-expanded="false" aria-controls="services-panel"><span class="grid" aria-hidden="true"></span><span class="label">Services</span></button>
-    <input type="search" id="search" placeholder="Search services and files" aria-label="Search services and files" autocomplete="off">
-    <button type="button" id="shell-btn" aria-expanded="false" aria-controls="shell"><span aria-hidden="true">&gt;_</span><span class="label">CloudShell</span></button>
-    <select id="region" aria-label="Region"></select>
-    <a class="plain" href="https://paul.walko.org/">Simple site</a>
-  </header>
-  <div id="services-panel" hidden></div>
-  <section id="banner" aria-label="Announcement" hidden>
-    <p id="banner-text" role="status"><strong>Introducing the new and improved console experience.</strong> We moved everything you use every day, so you can enjoy finding it again.</p>
-    <div class="banner-actions">
-      <button type="button" id="banner-feedback">Tell us what you think</button>
-      <a href="https://paul.walko.org/">Switch to the old interface</a>
-      <button type="button" id="banner-close" aria-label="Dismiss announcement">&times;</button>
-    </div>
-  </section>
-  <main id="main" tabindex="-1"><noscript><p>This page needs JavaScript. Everything here is also on the <a href="https://paul.walko.org/">simple site</a>.</p></noscript></main>
-  <section id="shell" aria-label="CloudShell" hidden>
-    <div class="shell-bar"><span>CloudShell</span><button type="button" id="shell-close">Close</button></div>
-    <div id="shell-out" role="log" aria-live="polite"></div>
-    <form id="shell-form"><label for="shell-in">paul:~$</label><input id="shell-in" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
-  </section>
-  <footer>A fan-made page for fun. Not affiliated with or endorsed by AWS. <a href="https://paul.walko.org/">Back to the simple site</a></footer>
-  <script src="console.js"></script>
-</body>
+<body><p>The console is the <a href="/">home page</a> now.</p></body>
 </html>

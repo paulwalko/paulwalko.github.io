@@ -30,6 +30,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add blog/ index.html
+          git add blog/ classic.html console/posts.js
           git diff --cached --quiet || git commit -m "Regenerate HTML files"
           git push

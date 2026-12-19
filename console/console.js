@@ -6,14 +6,11 @@
     { name: "cv.pdf", href: "/Paul_Walko-CV.pdf", type: "Full CV" },
     { name: "talks/foss4g-na-2026-meshtastic.pdf", href: "/talks/foss4g-na-2026-meshtastic.pdf", type: "Slides, FOSS4G NA 2026" }
   ];
-  var POSTS = [
-    ["2026-04-29", "/blog/2026-04-29_kubernetes_btrix.html", "IPv6 only Kubernetes on tailscale and finally a reasonable self-hosted photos solution"],
-    ["2026-02-07", "/blog/2026-02-07_fosdem-part2.html", "Air Quality Monitoring at FOSDEM 2026: Part 2"],
-    ["2026-01-25", "/blog/2026-01-25_fosdem-part1.html", "Air Quality Monitoring at FOSDEM 2026: Part 1"],
-    ["2025-12-10", "/blog/2025-12-10-cave-chat.html", "AI Cave Chat"],
-    ["2020-08-21", "/blog/2020-08-21_nn.html", "Writing a neural network to write a TROG article instead of writing a TROG article: A Proposal"],
-    ["2020-08-20", "/blog/2020-08-20_trog_biking.html", "Building the Ultimate Cave Bike"]
+  var CONTACT = [
+    ["paul@bigcavemaps.com", "mailto:paul@bigcavemaps.com"], ["GitHub", "https://github.com/paulwalko"],
+    ["Personal git repos", "https://git.seaturtle.pw/pew"], ["Mastodon", "https://social.bigcavemaps.com/@bigmapscaver"]
   ];
+  var POSTS = window.POSTS || []; // written by compile.sh
   var FINDINGS = [
     { sev: "High", text: "Caver has only one light source", fix: "Fixed: now carries three" },
     { sev: "High", text: "Survey notes stored in a single muddy notebook", fix: "Fixed: backed up to QFieldCloud" },
@@ -145,17 +142,18 @@
     var here = Object.keys(SERVICES).filter(function (k) { return SERVICES[k].region === region; });
     return [
       h("h1", {}, "Console Home"),
-      h("p", { "class": "lede" }, "Hi, I'm Paul! This is my website, if it were a cloud console."),
+      h("p", { "class": "lede" }, "Hi, I'm Paul! Welcome to my website."),
       h("div", { "class": "cols" },
         box("Services", h("ul", { "class": "results" }, serviceItems(""))),
         h("div", {},
+          box("About this account",
+            h("p", {}, "I live in Denver and work in cloud security and DevOps, mostly in AWS. Outside of work, I explore and map caves."),
+            h("p", {}, h("a", { "class": "btn primary", href: "/Paul_Walko-Resume.pdf" }, "View resume"), " ", h("a", { "class": "btn", href: "/Paul_Walko-CV.pdf" }, "Full CV")),
+            h("ul", {}, CONTACT.map(function (c) { return h("li", {}, h("a", { href: c[1] }, c[0])); }))),
           box("Region: " + REGIONS[region].name,
             h("p", {}, REGIONS[region].about),
             h("dl", {}, h("div", {}, h("dt", {}, "Region ID"), h("dd", {}, region)), h("div", {}, h("dt", {}, "Latency"), h("dd", {}, REGIONS[region].latency)),
               h("div", {}, h("dt", {}, "Resources here"), h("dd", {}, here.length ? here.map(function (k) { return h("a", { href: "#/" + k }, SERVICES[k].name); }) : "None. Did you check the other regions?")))),
-          box("About this account",
-            h("p", {}, "I live in Denver and work in cloud security and DevOps, mostly in AWS. Outside of work, I explore and map caves."),
-            h("a", { "class": "btn primary", href: "/Paul_Walko-Resume.pdf" }, "View resume")),
           box("Security findings to review",
             h("div", { "class": "stat" }, "9"), h("p", { "class": "stat-label" }, "a month, down from over 10,000"),
             h("a", { href: "#/securityhub" }, "Open Security Hub"))))
@@ -263,7 +261,7 @@
     $("main").replaceChildren(
       h("nav", { "class": "crumbs", "aria-label": "Breadcrumbs" }, named ? [h("a", { href: "#/home" }, "Console Home"), " / " + s.name] : "Console Home"),
       ...body.filter(Boolean));
-    document.title = (named ? s.name + " | " : "") + "Paul's Management Console";
+    document.title = named ? s.name + " | Paul Walko" : "Paul Walko | Management Console";
     if (!first && !stay) { window.scrollTo(0, 0); $("main").focus({ preventScroll: true }); }
     first = false;
     if (s && s.shell && !stay) showShell(true);
