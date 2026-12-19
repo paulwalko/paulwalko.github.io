@@ -1,0 +1,289 @@
+%-------------------------
+% Resume in Latex
+% Author : Jake Gutierrez
+% Based on: https://github.com/sb2nov/resume
+% License : MIT
+%
+% ATS notes: this layout deliberately avoids tabular/right-aligned columns.
+% PDF text extractors read a page column-by-column, so right-aligned dates get
+% pulled out of their job entry and grouped together at the end of the document,
+% which is why Workday-style parsers lose employment history. Everything below
+% flows left-to-right on a single line so the extracted text stays contiguous.
+%------------------------
+
+\documentclass[letterpaper,12pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Document metadata (some parsers read this before the page content)
+\hypersetup{
+  pdftitle={Paul Walko - CV},
+  pdfauthor={Paul Walko},
+  pdfsubject={Senior DevSecOps Engineer},
+  pdfkeywords={DevSecOps, DevOps, AWS, AWS Certified Security Specialty, Kubernetes, Docker, Ansible, CI/CD, SOC 2, Vulnerability Management, Observability}
+}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+% #1 job title, #2 employer, #3 location, #4 dates
+%
+% Three left-aligned lines, one field per line where it matters. Workday was
+% observed to take "everything before the date range on the line" as the
+% employer, so putting the employer on a line by itself -- and leading the
+% third line with the dates -- keeps the location out of the employer field.
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \textbf{#1} \\
+    {\small\textit{#2}} \\
+    {\small\textit{#4} \sep{} \textit{#3}}
+    \vspace{-5pt}
+}
+
+% #1 heading line, including any dates, separated with \sep
+\newcommand{\resumeProjectHeading}[1]{
+    \item
+    \small{#1}\vspace{-5pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+% #1 school, #2 degree, #3 years, #4 location
+% Education parsers key off the school name first and want bare years, not
+% "August 2015 - December 2018" -- Workday returned no years for that form.
+\newcommand{\resumeEducation}[4]{
+  \vspace{-2pt}\item
+    \textbf{#1} \\
+    {\small\textit{#2}} \\
+    {\small\textit{#3} \sep{} \textit{#4}}
+    \vspace{-5pt}
+}
+
+% Inline separator. Kept as a macro so the docx build can swap the math-mode
+% bar for a literal "|" -- inline math becomes an unreadable Word equation.
+\newcommand{\sep}{$|$}
+
+% Plain text lines (Skills, Talks). Separate from \resumeSubHeadingListStart so
+% the docx build can render entry lists as paragraphs and these as bullets.
+\newcommand{\resumeTextListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeTextListEnd}{\end{itemize}}
+\newcommand{\resumeTextItem}[1]{\item{\small #1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+
+\begin{center}
+    \textbf{\Huge Paul Walko} \\ \vspace{2pt}
+    \small Denver, CO \\ \vspace{2pt}
+    \small Mobile: \href{tel:5025096242}{+1 (502) 509-6242} \sep{} Email: \href{mailto:paul@bigcavemaps.com}{paul@bigcavemaps.com} \\ \vspace{2pt}
+    \small \href{https://paul.walko.org}{paul.walko.org} \sep{} \href{https://github.com/paulwalko}{github.com/paulwalko}
+\end{center}
+
+
+
+
+%-----------WORK EXPERIENCE-----------
+\section{Work Experience}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Senior DevSecOps Engineer}
+      {Ozmo, Inc}
+      {Blacksburg, VA}
+      {August 2019 - Present}
+      \resumeItemListStart
+        \resumeItem{\textbf{Vulnerability Management}: Reduced AWS Security Hub findings from over 10,000 to 10 or fewer a month by updating system packages on every build, limiting old container images, and fixing or documenting every finding}
+        \resumeItem{\textbf{Identity \& Secrets}: Replaced long-lived credentials: moved engineers from IAM users to Google SSO with IAM Identity Center, CI/CD from access keys to OIDC, and internal service tokens to AWS Secrets Manager with automatic rotation}
+        \resumeItem{\textbf{SOC 2}: Helped lead initial compliance in 2023 and own the program since: access reviews, change controls, audit logging, encryption, backup/DR testing, vendor risk reviews; automated recurring tasks and deploy tickets; liaison with external auditor}
+        \resumeItem{\textbf{AI}: Organization admin for AI tools; built a workflow where engineers and AI tools propose IAM changes with AWS CDK, and nothing takes effect until DevOps approves}
+        \resumeItem{\textbf{AWS Architecture}: Architect production applications (ECS, Fargate, Lambda, RDS, OpenSearch); help engineers deploy new projects securely with IaC and CI/CD; lead quarterly DevOps planning}
+        \resumeItem{\textbf{CI/CD}: Led migration from Jenkins to GitHub Actions; rolled out SPDX SBOM generation across all production repos ahead of customer requirements}
+        \resumeItem{\textbf{Observability}: Built ELK + Grafana stack ingesting 30M+ log events/day; primary system for production alerting and incident response}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Systems Engineer}
+      {Solers, Inc}
+      {Arlington, VA}
+      {January 2019 - July 2019}
+      \resumeItemListStart
+        \resumeItem{Worked with Docker Swarm and Ansible}
+        \resumeItem{Deployed central logging solution for clustered environment}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Cyber Security Engineer}
+      {Cisco}
+      {Raleigh-Durham, NC}
+      {May 2017 - August 2018}
+      \resumeItemListStart
+        \resumeItem{Wrote static analysis tools for Cisco's embedded products}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Undergraduate Research Assistant}
+      {Hume Center for National Security and Technology at Virginia Tech}
+      {Blacksburg, VA}
+      {September 2016 - December 2017}
+  \resumeSubHeadingListEnd
+
+
+%-----------SKILLS-----------
+\section{Skills}
+  \resumeTextListStart
+    \resumeTextItem{\textbf{Certifications}: AWS Certified Security -- Specialty (December 2026, expires December 2029)}
+    \resumeTextItem{\textbf{AWS}: API Gateway, CloudFormation, CloudFront, CloudWatch, EC2, ECS, Fargate, Elasticsearch, OpenSearch, Lambda, RDS, Route53, S3}
+    \resumeTextItem{\textbf{AWS Security}: CloudTrail, Config, GuardDuty, IAM Identity Center, Inspector, Secrets Manager, Security Hub}
+    \resumeTextItem{\textbf{GIS Tools}: QGIS, GDAL, Leaflet, GeoServer, MapProxy}
+    \resumeTextItem{\textbf{Languages}: Bash, C, Java, JavaScript, Node.js, Python, Ruby}
+    \resumeTextItem{\textbf{Tools}: Ansible, AWS CDK, Docker, GitHub Actions, Google Workspace, Git, Grafana, Helm, Jenkins, Kubernetes, Librato, Linux, New Relic, Tailscale, Ubiquiti}
+    \resumeTextItem{\textbf{Other}: Amateur Radio (Amateur Extra, NS0M), Argentine Tango (assist with lessons)}
+  \resumeTextListEnd
+
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeEducation
+      {Virginia Tech}
+      {Bachelor of Science in Computer Science, Minor in Cyber Security}
+      {2015 - 2018}
+      {Blacksburg, VA}
+  \resumeSubHeadingListEnd
+
+
+%-----------PROJECTS-----------
+\section{Projects}
+  \resumeSubHeadingListStart
+    \resumeProjectHeading
+      {\textbf{Self-Hosted Services}}
+      \resumeItemListStart
+        \resumeItem{\textbf{Kubernetes Cluster}: IPv6-only multi-node k8s cluster on Tailscale running Browsertrix, Forgejo, Immich, Nextcloud, RustFS}
+        \resumeItem{\textbf{Hermes Agent}: AI agent in an isolated Incus VM that checks hundreds of websites daily, treating scraped web content as untrusted}
+        \resumeItem{\textbf{Cavepedia}: \href{https://github.com/cavepedia/cavepediav2}{github.com/cavepedia/cavepediav2}. Semantic search + chat over decades of NSS caving documents in partnership with the National Speleological Society; pgvector embeddings, FastMCP server, PydanticAI agent, Auth0 RBAC.}
+        \resumeItem{\textbf{Mergin Maps}: \href{https://maps.caving.dev}{maps.caving.dev}. Used on remote caving expeditions to manage GIS.}
+        \resumeItem{\textbf{Mastodon}: \href{https://social.bigcavemaps.com}{social.bigcavemaps.com}}
+        \resumeItem{\textbf{Geoserver/Leaflet/MapProxy}: Used to analyze lidar and find potential caves.}
+      \resumeItemListEnd
+
+    \resumeProjectHeading
+      {\textbf{FOSDEM 2026 Air Quality Monitoring}}
+      \resumeItemListStart
+        \resumeItem{Co-built distributed CO\textsubscript{2}/temp/humidity sensor network deployed across 20+ devrooms (Meshtastic mesh, MQTT, Postgres, Grafana); results shared with FOSDEM staff for ventilation planning. \href{https://paul.walko.org/blog/2026-02-07_fosdem-part2.html}{paul.walko.org/blog/2026-02-07\_fosdem-part2.html}}
+      \resumeItemListEnd
+
+    \resumeProjectHeading
+      {\textbf{Free/Open Software Contributions}}
+      \resumeItemListStart
+        \resumeItem{\textbf{OpenStreetMap}: Contributor since 2013, especially not well known trails.}
+        \resumeItem{\textbf{Archive Team}: \href{https://archiveteam.org/}{archiveteam.org}. Help archive Internet services and manage massive amounts of data; contributor since 2019.}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+
+%-----------ORGANIZATIONS-----------
+\section{Organizations}
+  \resumeSubHeadingListStart
+    \resumeProjectHeading
+      {\textbf{VPI Cave Club} \sep{} \emph{\href{https://vpi.caves.org}{vpi.caves.org}} (Student Grotto of the NSS, member since 2020)}
+      \resumeItemListStart
+        \resumeItem{\textbf{Survey/Cartography}: Survey and map unexplored cave passage, including data entry and processing to create a finished map.}
+        \resumeItem{\textbf{Training}: Teach new members basic caving skills, including vertical competence when climbing or abseiling rope.}
+        \resumeItem{\textbf{Events}: Help organize regional caving events with 200+ attendees.}
+      \resumeItemListEnd
+
+    \resumeProjectHeading
+      {\textbf{Virginia Tech Linux/Unix Users Group (VTLUUG)} \sep{} \emph{\href{https://vtluug.org/}{vtluug.org}, \href{https://github.com/vtluug}{github.com/vtluug}} (member since 2016)}
+      \resumeItemListStart
+        \resumeItem{\textbf{FreeIPA/LDAP}: Maintain accounts for email, shell access, and webserver.}
+        \resumeItem{\textbf{Rebuilt Infrastructure}: \href{https://vtluug.org/wiki/Infrastructure}{vtluug.org/wiki/Infrastructure}. Updated services to deploy with Ansible and run all services with Docker.}
+        \resumeItem{\textbf{Organized funds}: Obtained \$1300 for new servers and equipment; oversaw purchasing additional components.}
+      \resumeItemListEnd
+
+    \resumeProjectHeading
+      {\textbf{Outdoor Club at Virginia Tech (OCVT)} \sep{} \emph{\href{https://ocvt.club/}{ocvt.club}, \href{https://github.com/ocvt}{github.com/ocvt}} (member since 2017)}
+      \resumeItemListStart
+        \resumeItem{\textbf{Dolabra}: \href{https://github.com/ocvt/dolabra}{github.com/ocvt/dolabra}. Built backend API in Golang and SQLite + front-end in plain HTML/JavaScript. Used OpenID Connect for auth, Stripe for payments, and Docker for testing and deployment in AWS.}
+        \resumeItem{\textbf{Appalachian Trail Maintenance}: Regularly clear trail of trees, brush, and clean shelters.}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+
+%-----------TALKS-----------
+\section{Talks}
+  \resumeTextListStart
+    \resumeTextItem{\textbf{Open Source Low-Power Environment Monitoring with Meshtastic} (FOSS4G NA 2026): \href{https://talks.osgeo.org/foss4g-na-2026/talk/JLTR3Q/}{talks.osgeo.org/foss4g-na-2026/talk/JLTR3Q}}
+    \resumeTextItem{\textbf{Cave Rescue Communications} (Toorcamp 2024): \href{https://archive.is/iX4s8}{archive.is/iX4s8}}
+    \resumeTextItem{\textbf{Austrian Expedition to the Loser Plateau} (NSS Convention 2023)}
+    \resumeTextItem{\textbf{Newberry's Cave Exploration} (NSS Convention 2022)}
+  \resumeTextListEnd
+
+
+
+%-------------------------------------------
+\end{document}
