@@ -193,20 +193,61 @@
   $("shell-close").addEventListener("click", function () { showShell(false); });
   out.addEventListener("click", function () { if (!String(getSelection())) input.focus(); });
 
-  var projects = Object.keys(SERVICES).filter(function (k) { return SERVICES[k].facts; });
+  // Files are strings, or { href } for real downloads. Folders are { dir: {...} }.
+  var root = { dir: { "about.txt": "I live in Denver and work in cloud security and DevOps, mostly in AWS.\nOutside of work, I explore and map caves.", projects: { dir: {} } } };
+  FILES.forEach(function (f) {
+    var parts = f.name.split("/"), name = parts.pop(), d = root.dir;
+    parts.forEach(function (x) { if (!has(d, x)) d[x] = { dir: {} }; d = d[x].dir; });
+    d[name] = { href: f.href };
+  });
+  Object.keys(SERVICES).filter(function (k) { return SERVICES[k].facts; }).forEach(function (k) {
+    var s = SERVICES[k], d = { "about.txt": s.about + "\n\n" + s.facts.map(function (f) { return f[0] + ": " + f[1]; }).join("\n") };
+    d["links.txt"] = s.links.map(function (l) { return l[0] + ": " + new URL(l[1], location.origin).href; }).join("\n");
+    if (s.table) d["readings.txt"] = s.table.head.join(", ") + "\n" + s.table.rows.map(function (r) { return r[0] + ": " + r[1]; }).join("\n");
+    root.dir.projects.dir[k] = { dir: d, service: k };
+  });
+  var cwd = [];
+  function resolve(path) {
+    var abs = /^(~|\/home\/paul)(\/|$)/.test(path), parts = abs ? [] : cwd.slice();
+    if (!abs && path[0] === "/") return null;
+    path.replace(/^(~|\/home\/paul)(?=\/|$)/, "").split("/").forEach(function (x) { if (x === "..") parts.pop(); else if (x && x !== ".") parts.push(x); });
+    var node = root;
+    for (var i = 0; i < parts.length; i++) { if (!node.dir || !has(node.dir, parts[i])) return null; node = node.dir[parts[i]]; }
+    return { node: node, parts: parts };
+  }
+  function prompt() { return "paul:" + ["~"].concat(cwd).join("/") + "$"; }
   function listFiles() { return FILES.map(function (f) { return f.name; }).join("\n"); }
+  function missing(cmd, path) { return cmd + ": " + path + ": No such file or directory"; }
   var COMMANDS = {
-    help: function () { return "whoami             who this is\nls                 list files\nls projects        list projects\nopen <name>        open a service, project or file\naws s3 ls          list files, the long way\naws sts get-caller-identity\nclear              clear the screen\nexit               close CloudShell"; },
+    help: function () { return "whoami             who this is\nls [folder]        list files\ncd [folder]        change folder\npwd                show the current folder\ncat <file>         read a file\nopen <name>        open a service, project or file\naws s3 ls          list files, the long way\naws sts get-caller-identity\nclear              clear the screen\nexit               close CloudShell\n\nTab completes names."; },
     whoami: function () { return "Paul Walko. Cloud security and DevOps by day, caves on the weekend."; },
-    ls: function (a) { return !a[0] ? listFiles() + "\nprojects/" : a[0].replace(/\/$/, "") === "projects" ? projects.join("\n") : "ls: cannot access '" + a[0] + "': No such file or directory"; },
-    pwd: function () { return "/home/paul"; },
-    cd: function () { return "There's only one folder, and you're in it."; },
+    ls: function (a) {
+      var path = a.filter(function (x) { return x[0] !== "-"; })[0] || ".", r = resolve(path);
+      if (!r) return missing("ls", path);
+      if (!r.node.dir) return path;
+      return Object.keys(r.node.dir).sort().map(function (k) { return k + (r.node.dir[k].dir ? "/" : ""); }).join("\n");
+    },
+    pwd: function () { return ["/home/paul"].concat(cwd).join("/"); },
+    cd: function (a) {
+      var r = resolve(a[0] || "~");
+      if (!r) return missing("cd", a[0]);
+      if (!r.node.dir) return "cd: " + a[0] + ": Not a directory";
+      cwd = r.parts; $("shell-form").querySelector("label").textContent = prompt();
+    },
+    cat: function (a) {
+      if (!a[0]) return "Usage: cat <file>";
+      var r = resolve(a[0]);
+      if (!r) return missing("cat", a[0]);
+      if (r.node.dir) return "cat: " + a[0] + ": Is a directory";
+      return r.node.href ? a[0] + " is a PDF. Try \"open " + a[0] + "\"." : r.node;
+    },
     open: function (a) {
-      var name = (a[0] || "").toLowerCase(), f = FILES.find(function (x) { return x.name === name; });
-      if (!name) return "Usage: open <name>";
-      if (f) { location.href = f.href; return "Opening " + f.name; }
-      if (has(SERVICES, name)) { location.hash = "#/" + name; setTimeout(function () { input.focus(); }, 0); return "Opening " + SERVICES[name].name; }
-      return "open: nothing called '" + a[0] + "'. Try \"ls\" or \"ls projects\".";
+      if (!a[0]) return "Usage: open <name>";
+      var r = resolve(a[0]), key = r && r.node.service || a[0].toLowerCase();
+      if (r && r.node.href) { location.href = r.node.href; return "Opening " + a[0]; }
+      if (r && typeof r.node === "string") return r.node;
+      if (has(SERVICES, key)) { location.hash = "#/" + key; setTimeout(function () { input.focus(); }, 0); return "Opening " + SERVICES[key].name; }
+      return r ? "open: " + a[0] + " is a folder. Try \"ls " + a[0] + "\"." : missing("open", a[0]);
     },
     aws: function (a) {
       var c = a.join(" ");
@@ -215,19 +256,54 @@
       return "An error occurred (AccessDenied): you are not authorized to perform that action. Nice try, though.";
     },
     sudo: function () { return "visitor is not in the sudoers file. DevOps has to approve that first."; },
+    sl: function () { train(); },
     clear: function () { out.replaceChildren(); },
     exit: function () { showShell(false); }
   };
+  var TRAIN = [
+    "       o  O  o   O",
+    "     o",
+    "    _||_       _________",
+    "   |    |_____|  []  [] |",
+    " __|    |               |__",
+    "|__________________________|",
+    "//(+)==(+)==(+)=====(+)-(+)"
+  ];
+  function train() {
+    var el = h("div", { "class": "train", "aria-hidden": "true" }), probe = h("span", {}, "0000000000"), len = 28;
+    out.append(el); el.append(probe);
+    var x = Math.ceil(out.clientWidth / (probe.getBoundingClientRect().width / 10)), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function draw() {
+      el.textContent = TRAIN.map(function (l) { l = x % 4 < 2 ? l : l.replace(/\+/g, "x"); return x >= 0 ? " ".repeat(x) + l : l.slice(-x); }).join("\n");
+    }
+    if (still) { x = 0; draw(); out.scrollTop = out.scrollHeight; return; }
+    draw(); out.scrollTop = out.scrollHeight;
+    var timer = setInterval(function () {
+      x--;
+      if (x < -len || !el.isConnected) { clearInterval(timer); el.remove(); } else draw();
+    }, 40);
+  }
+  function complete() {
+    var m = /^(.*?)(\S*)$/.exec(input.value), word = m[2], slash = word.lastIndexOf("/") + 1, opts;
+    if (!m[1].trim()) opts = Object.keys(COMMANDS).map(function (k) { return k + " "; });
+    else { var r = resolve(word.slice(0, slash) || "."); if (!r || !r.node.dir) return; opts = Object.keys(r.node.dir).map(function (k) { return k + (r.node.dir[k].dir ? "/" : ""); }); }
+    var stem = m[1].trim() ? word.slice(slash) : word;
+    opts = opts.filter(function (o) { return o.indexOf(stem) === 0; });
+    if (!stem || !opts.length) return;
+    var same = opts.reduce(function (a, b) { while (b.indexOf(a) !== 0) a = a.slice(0, -1); return a; });
+    if (same.length > stem.length) input.value += same.slice(stem.length); else if (opts.length > 1) print(opts.join("  "));
+  }
   $("shell-form").addEventListener("submit", function (e) {
     e.preventDefault();
     var line = input.value.trim(); input.value = "";
     if (!line) return;
-    past.push(line); at = past.length; print("paul:~$ " + line, "cmd");
+    past.push(line); at = past.length; print(prompt() + " " + line, "cmd");
     var parts = line.split(/\s+/), name = parts[0].toLowerCase();
     var res = has(COMMANDS, name) ? COMMANDS[name](parts.slice(1)) : parts[0] + ": command not found. Try \"help\".";
     if (res) print(res);
   });
   input.addEventListener("keydown", function (e) {
+    if (e.key === "Tab" && !e.shiftKey && input.value.trim()) { e.preventDefault(); complete(); return; }
     if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
     e.preventDefault(); at = Math.max(0, Math.min(past.length, at + (e.key === "ArrowUp" ? -1 : 1)));
     input.value = past[at] || "";
